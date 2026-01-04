@@ -1,0 +1,95 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Dashboard - {{ filename }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <div class="container">
+      <a href="{{ url_for('index') }}">← Upload another file</a>
+      <h1>Dashboard</h1>
+      <p><b>File:</b> {{ filename }}</p>
+      <p><b>Rows:</b> {{ n_rows }} | <b>Columns:</b> {{ n_cols }}</p>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Detected datetime column</h3>
+          <p>{{ dt_col if dt_col else "None detected" }}</p>
+        </div>
+        <div class="card">
+          <h3>Numeric columns</h3>
+          {% if numeric_cols %}
+            <ul>
+              {% for c in numeric_cols[:12] %}
+                <li>{{ c }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p>No numeric columns found.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if plots.get("timeseries") %}
+        <div class="card">
+          <h2>Trend</h2>
+          {{ plots["timeseries"]|safe }}
+        </div>
+      {% endif %}
+
+      {% if plots.get("histogram") %}
+        <div class="grid">
+          <div class="card">
+            <h2>Distribution</h2>
+            {{ plots["histogram"]|safe }}
+          </div>
+
+          {% if plots.get("scatter") %}
+          <div class="card">
+            <h2>Correlation</h2>
+            {{ plots["scatter"]|safe }}
+          </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="grid">
+        <div class="card">
+          <h2>Missing values (top 12)</h2>
+          <table>
+            <thead>
+              <tr><th>Column</th><th>Missing %</th></tr>
+            </thead>
+            <tbody>
+              {% for row in missing_table %}
+                <tr><td>{{ row["column"] }}</td><td>{{ row["missing_%"] }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Summary stats (preview)</h2>
+          <table>
+            <thead>
+              <tr><th>Column</th><th>Mean</th><th>Std</th><th>Min</th><th>Max</th></tr>
+            </thead>
+            <tbody>
+              {% for row in summary_preview %}
+                <tr>
+                  <td>{{ row["column"] }}</td>
+                  <td>{{ row.get("mean","") }}</td>
+                  <td>{{ row.get("std","") }}</td>
+                  <td>{{ row.get("min","") }}</td>
+                  <td>{{ row.get("max","") }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <p class="muted">Tip: For non-numeric columns, stats may be blank.</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

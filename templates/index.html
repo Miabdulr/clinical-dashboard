@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Clinical Data Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <div class="container">
+      <h1>Clinical Data Dashboard</h1>
+      <p>Upload a CSV to explore device/clinical metrics (trends, distributions, missing data).</p>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="alert">
+            {% for message in messages %}
+              <div>{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".csv" required />
+        <button type="submit">Upload</button>
+      </form>
+
+      <hr />
+
+      <h3>Try with sample data</h3>
+      <p>Put a CSV in <code>uploads/</code> and open:</p>
+      <code>http://127.0.0.1:5000/dashboard/&lt;your_file.csv&gt;</code>
+    </div>
+  </body>
+</html>
